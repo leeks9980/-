@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>두 바퀴 직접 제어 | TASS</title><link rel="stylesheet" href="tass.css"><a class="skip" href="#main">본문으로</a><header><nav><a class="brand" href="index.html">TASS</a><div><a href="index.html#experiments">실험</a><a href="index.html#evaluation">평가 지표</a><a href="development.html">개발 기록</a></div></nav></header><main id="main"><a href="index.html#experiments">← 실험 목록</a><h1>두 바퀴 직접 제어</h1><p class="lead">좌우 앞다리 신호를 각각 한쪽 바퀴에 보내면 카트가 어떻게 반응할까?</p><h2>실험 설정</h2><div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">적용 조건</th></tr></thead><tbody><tr><td>운동 출력</td><td>왼쪽 68개 · 오른쪽 67개 앞다리 운동뉴런</td></tr><tr><td>기본 변환</td><td>같은 쪽 평균 × 1,000. 최대 바퀴 속도 설정 1.0</td></tr><tr><td>MuJoCo 시각</td><td>각 눈 96 × 96, 정면 시야각 70°</td></tr><tr><td>바퀴·갱신</td><td>반지름 0.09 m, 신경 갱신당 물리 스텝 4회</td></tr></tbody></table></div><h2>실험 방식</h2><ol><li>빛 구체가 있는 장면에서 좌우 영상으로 광수용체를 자극하고 CNS 상태를 갱신한다.</li><li>좌우 운동뉴런 활동의 부호를 유지해 각 바퀴의 전진·후진 명령을 계산한다.</li><li>별도 조건에서는 목표 위치로 만든 정답 속도로 선형 디코더를 학습한다. 주행 때는 앞다리 운동뉴런 상태로 바퀴를 제어한다.</li></ol><h2>결과와 해석</h2><div class="scroll"><table><thead><tr><th scope="col">측정·관찰 항목</th><th scope="col">결과</th><th scope="col">조건·의미</th></tr></thead><tbody><tr><td>선형 디코더</td><td>이동 중 출력 포화</td><td>기본값 꺼짐</td></tr></tbody></table></div><p>움직이는 카트에서 학습된 출력이 한계값에 걸렸다는 관찰이 있다. 공개 문서에는 포화 빈도나 목표 도달률 수치가 없다.</p><h2>원본 자료</h2><div class="links"><a href="source/experiments/two_wheel_cart/config.json">설정과 구현</a><a href="source/experiments/two_wheel_cart/README.md">실험 근거</a><a href="source/README.md">기록 요약</a></div><details><summary>현재 기본 설정 전체 보기</summary><pre>{
+  &quot;schema&quot;: 1,
+  &quot;circuit&quot;: &quot;../../visual_motor_circuit&quot;,
+  &quot;experiment&quot;: &quot;../visual_motor_recording/experiment.json&quot;,
+  &quot;mujoco_model&quot;: &quot;mujoco_cart.xml&quot;,
+  &quot;eye_width&quot;: 96,
+  &quot;eye_height&quot;: 96,
+  &quot;wheel_radius&quot;: 0.09,
+  &quot;physics_steps_per_neural_tick&quot;: 4,
+  &quot;target_initial_xyz&quot;: [
+    1.8,
+    0.0,
+    0.25
+  ],
+  &quot;target_move_step&quot;: 0.15,
+  &quot;neural_interval_seconds&quot;: 0.02,
+  &quot;visual_retention&quot;: 0.3,
+  &quot;motor_subclasses&quot;: [
+    &quot;fl&quot;
+  ],
+  &quot;decoder&quot;: &quot;front_leg_decoder.npz&quot;,
+  &quot;decoder_enabled&quot;: false,
+  &quot;decoder_ridge&quot;: 0.01,
+  &quot;motor_gain&quot;: 1000.0,
+  &quot;max_wheel_speed&quot;: 1.0,
+  &quot;wheel_base&quot;: 0.34,
+  &quot;arena_half_size&quot;: 5.0,
+  &quot;camera_width&quot;: 128,
+  &quot;camera_height&quot;: 64,
+  &quot;camera_field_of_view_degrees&quot;: 120.0
+}</pre></details></main><footer>TASS · MaleCNS v1.0　<a href="https://github.com/leeks9980/TASS">원본 저장소 ↗</a></footer></html>

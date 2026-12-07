@@ -1,0 +1,112 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>강화학습 카트 | TASS</title><link rel="stylesheet" href="tass.css"><a class="skip" href="#main">본문으로</a><header><nav><a class="brand" href="index.html">TASS</a><div><a href="index.html#experiments">실험</a><a href="index.html#evaluation">평가 지표</a><a href="development.html">개발 기록</a></div></nav></header><main id="main"><a href="index.html#experiments">← 실험 목록</a><h1>강화학습 카트</h1><p class="lead">보상으로 학습한 카트는 시각 입력을 이용해 목표에 도달할까?</p><h2>실험 설정</h2><div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">적용 조건</th></tr></thead><tbody><tr><td>시각·행동</td><td>눈당 96 × 96, 행동당 물리 스텝 4회, 최대 600스텝</td></tr><tr><td>학습</td><td>PPO, 기본 시드 7, rollout 256스텝, 역전파 구간 16스텝</td></tr><tr><td>목표</td><td>도달 거리 0.35 m, 최소 속도 0.02 m/s</td></tr><tr><td>조건</td><td>부분 CNS+시각 / 전체 CNS+시각 / 전체 CNS+시각·목표 상대각</td></tr></tbody></table></div><h2>실험 방식</h2><ol><li>광수용체 입력으로 CNS를 갱신하고 앞다리 운동뉴런을 읽어 좌우 바퀴 행동을 계산한다.</li><li>PPO 정책과 시각 탐색 보조기를 결합해 정지 목표부터 학습한다. 최근 100회 성공률 80%와 단계별 최소 120회가 승급 기준이다.</li><li>같은 단계·시드와 비슷한 학습량에서 정기 평가 성공률과 목표 방향 속도를 비교한다. 전체 CNS의 방향 입력은 별도 조건으로 취급한다.</li></ol><h2>결과와 해석</h2><div class="scroll"><table><thead><tr><th scope="col">측정·관찰 항목</th><th scope="col">결과</th><th scope="col">조건·의미</th></tr></thead><tbody><tr><td>학습량</td><td>285,696스텝</td><td>정지 목표 단계 유지</td></tr><tr><td>마지막 학습 이동 성공률</td><td>32%</td><td>학습 로그</td></tr><tr><td>마지막 정기 평가</td><td>20%</td><td>평가 로그</td></tr><tr><td>최고 정기 평가</td><td>60%</td><td>평가 로그</td></tr></tbody></table></div><p>목표 가시성 지표는 0으로 기록됐다. 평가에는 탐색 보조기가 포함된다. 세 조건을 같은 기준으로 비교한 결과와 VLA·LLM 비교 결과는 공개 자료에서 확인되지 않았다.</p><h2>원본 자료</h2><div class="links"><a href="source/experiments/flynn_rl_cart/config.json">설정과 구현</a><a href="source/experiments/flynn_rl_cart/COMPARISON.md">실험 근거</a><a href="source/README.md">기록 요약</a></div><details><summary>현재 기본 설정 전체 보기</summary><pre>{
+  &quot;schema&quot;: 2,
+  &quot;name&quot;: &quot;male_cns_visual_motor_ppo_cart&quot;,
+  &quot;paths&quot;: {
+    &quot;circuit&quot;: &quot;../../visual_motor_circuit&quot;,
+    &quot;experiment&quot;: &quot;../visual_motor_recording/experiment.json&quot;,
+    &quot;mujoco_model&quot;: &quot;arena.xml&quot;,
+    &quot;checkpoint_dir&quot;: &quot;checkpoints&quot;,
+    &quot;log_dir&quot;: &quot;logs&quot;
+  },
+  &quot;vision&quot;: {
+    &quot;eye_width&quot;: 96,
+    &quot;eye_height&quot;: 96,
+    &quot;visual_retention&quot;: 0.3,
+    &quot;display_width&quot;: 780,
+    &quot;display_height&quot;: 390
+  },
+  &quot;network&quot;: {
+    &quot;weight_training&quot;: &quot;source_gain&quot;,
+    &quot;preserve_transmitter_sign&quot;: true,
+    &quot;initial_leak&quot;: 0.3,
+    &quot;initial_bias&quot;: 0.0,
+    &quot;initial_log_std&quot;: -1.5,
+    &quot;balance_eye_drive&quot;: true,
+    &quot;cns_freeze_steps&quot;: 0,
+    &quot;motor_input_gain&quot;: 100000.0,
+    &quot;readout_hidden&quot;: 128,
+    &quot;critic_hidden&quot;: 128,
+    &quot;state_clip&quot;: 1.0
+  },
+  &quot;environment&quot;: {
+    &quot;physics_steps_per_action&quot;: 4,
+    &quot;max_wheel_speed_m_s&quot;: 0.7,
+    &quot;wheel_radius_m&quot;: 0.09,
+    &quot;max_episode_steps&quot;: 600,
+    &quot;reach_distance_m&quot;: 0.35,
+    &quot;reach_minimum_speed_m_s&quot;: 0.02,
+    &quot;arena_half_size_m&quot;: 3.8,
+    &quot;target_height_m&quot;: 0.25,
+    &quot;initial_target_distance_m&quot;: [
+      1.0,
+      2.8
+    ],
+    &quot;initial_target_angle_degrees&quot;: [
+      -55.0,
+      55.0
+    ]
+  },
+  &quot;reward&quot;: {
+    &quot;progress_scale&quot;: 8.0,
+    &quot;directed_speed_reward_scale&quot;: 0.08,
+    &quot;reach_bonus&quot;: 20.0,
+    &quot;step_penalty&quot;: 0.01,
+    &quot;idle_speed_threshold_m_s&quot;: 0.01,
+    &quot;idle_after_steps&quot;: 10,
+    &quot;idle_penalty&quot;: 0.12,
+    &quot;spin_penalty_scale&quot;: 0.08,
+    &quot;opposite_wheel_penalty_scale&quot;: 0.12,
+    &quot;energy_penalty_scale&quot;: 0.002,
+    &quot;wall_collision_penalty&quot;: 1.0,
+    &quot;lost_distance_penalty_scale&quot;: 0.2
+  },
+  &quot;exploration&quot;: {
+    &quot;straight_steps&quot;: 75,
+    &quot;straight_forward_action&quot;: 0.42,
+    &quot;scan_period_steps&quot;: 100,
+    &quot;scan_forward_action&quot;: 0.32,
+    &quot;scan_turn_action&quot;: 0.14,
+    &quot;tracking_forward_action&quot;: 0.42,
+    &quot;tracking_turn_gain&quot;: 0.9,
+    &quot;maximum_tracking_turn&quot;: 0.3,
+    &quot;visibility_peak_quantile&quot;: 0.995,
+    &quot;visibility_contrast_threshold&quot;: 0.12,
+    &quot;visibility_minimum_peak&quot;: 0.85,
+    &quot;prior_start_weight&quot;: 0.8,
+    &quot;prior_end_weight&quot;: 0.15,
+    &quot;prior_anneal_steps&quot;: 100000
+  },
+  &quot;curriculum&quot;: {
+    &quot;promotion_success_rate&quot;: 0.8,
+    &quot;promotion_window&quot;: 100,
+    &quot;minimum_episodes_per_stage&quot;: 120,
+    &quot;previous_stage_replay_probability&quot;: 0.2,
+    &quot;stage2_target_speed_m_s&quot;: [
+      0.08,
+      0.28
+    ],
+    &quot;stage3_target_speed_m_s&quot;: [
+      0.08,
+      0.35
+    ]
+  },
+  &quot;ppo&quot;: {
+    &quot;device&quot;: &quot;cuda&quot;,
+    &quot;seed&quot;: 7,
+    &quot;total_environment_steps&quot;: 2000000,
+    &quot;rollout_steps&quot;: 256,
+    &quot;sequence_length&quot;: 16,
+    &quot;update_epochs&quot;: 3,
+    &quot;actor_learning_rate&quot;: 0.0003,
+    &quot;critic_learning_rate&quot;: 0.0001,
+    &quot;cns_learning_rate&quot;: 1e-05,
+    &quot;gamma&quot;: 0.99,
+    &quot;gae_lambda&quot;: 0.95,
+    &quot;clip_ratio&quot;: 0.2,
+    &quot;value_loss_coefficient&quot;: 0.5,
+    &quot;entropy_coefficient&quot;: 0.0005,
+    &quot;max_gradient_norm&quot;: 0.5,
+    &quot;checkpoint_every_steps&quot;: 10000,
+    &quot;evaluation_every_steps&quot;: 5000
+  }
+}</pre></details></main><footer>TASS · MaleCNS v1.0　<a href="https://github.com/leeks9980/TASS">원본 저장소 ↗</a></footer></html>

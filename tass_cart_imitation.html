@@ -1,0 +1,97 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>단일 카메라 모방학습 | TASS</title><link rel="stylesheet" href="tass.css"><a class="skip" href="#main">본문으로</a><header><nav><a class="brand" href="index.html">TASS</a><div><a href="index.html#experiments">실험</a><a href="index.html#evaluation">평가 지표</a><a href="development.html">개발 기록</a></div></nav></header><main id="main"><a href="index.html#experiments">← 실험 목록</a><h1>단일 카메라 모방학습</h1><p class="lead">시범 주행을 배운 카트는 처음 보는 표적 경로에서도 적정 거리를 유지할까?</p><h2>실험 설정</h2><div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">적용 조건</th></tr></thead><tbody><tr><td>영상·행동</td><td>단일 카메라 160 × 96, 행동당 물리 스텝 10회</td></tr><tr><td>데이터·학습</td><td>시드 7, 학습 48 · 검증 12 에피소드, 5에폭, 시퀀스 길이 32</td></tr><tr><td>추종</td><td>목표 거리 0.80 m, 허용 오차 ±0.25 m, 에피소드 최대 200스텝</td></tr><tr><td>평가</td><td>2·3단계, 12에피소드 설정. 저장 예산 5 GiB</td></tr></tbody></table></div><h2>실험 방식</h2><ol><li>시범 제어기가 만든 좌우 바퀴 명령을 해당 시점의 카메라 영상과 짝지어 수집한다.</li><li>카메라 직결 모델, CNS를 고정하고 출력만 학습하는 모델, CNS와 출력을 함께 학습하는 모델에 각각 같은 추종 과제를 준다.</li><li>별도 경로에서 표적이 시야 안에 있으면서 거리도 허용 범위인 스텝 비율, 바퀴 명령 오차와 벽 접촉 진입 횟수를 집계한다.</li></ol><h2>결과와 해석</h2><p>평가 결과를 CSV와 PNG로 저장하도록 구현돼 있다. 공개 스냅샷에는 모델별 추종 유지율과 실측 자원 사용량을 비교할 결과표가 없다.</p><h2>원본 자료</h2><div class="links"><a href="source/experiments/tass_cart_imitation/experiment.json">설정과 구현</a><a href="source/experiments/tass_cart_imitation/README.md">실험 근거</a><a href="source/README.md">기록 요약</a></div><details><summary>현재 기본 설정 전체 보기</summary><pre>{
+  &quot;circuit&quot;: &quot;../../visual_motor_circuit&quot;,
+  &quot;arena&quot;: &quot;../flynn_rl_cart/arena.xml&quot;,
+  &quot;output&quot;: &quot;../../simulation_logs/tass_cart_imitation&quot;,
+  &quot;seed&quot;: 7,
+  &quot;device&quot;: &quot;auto&quot;,
+  &quot;torch_threads&quot;: 2,
+  &quot;vision&quot;: {
+    &quot;eye_width&quot;: 160,
+    &quot;eye_height&quot;: 96,
+    &quot;visual_retention&quot;: 0.3
+  },
+  &quot;environment&quot;: {
+    &quot;physics_steps_per_action&quot;: 10,
+    &quot;max_wheel_speed_m_s&quot;: 0.7,
+    &quot;wheel_radius_m&quot;: 0.09,
+    &quot;max_episode_steps&quot;: 200,
+    &quot;reach_distance_m&quot;: 0.35,
+    &quot;reach_minimum_speed_m_s&quot;: 0.02,
+    &quot;arena_half_size_m&quot;: 3.8,
+    &quot;target_height_m&quot;: 0.25,
+    &quot;initial_target_distance_m&quot;: [
+      0.65,
+      2.4
+    ],
+    &quot;initial_target_angle_degrees&quot;: [
+      -75,
+      75
+    ]
+  },
+  &quot;target&quot;: {
+    &quot;desired_distance_m&quot;: 0.8,
+    &quot;distance_tolerance_m&quot;: 0.25,
+    &quot;heading_gain&quot;: 0.75,
+    &quot;distance_gain&quot;: 0.85,
+    &quot;stage2_target_speed_m_s&quot;: [
+      0.08,
+      0.22
+    ],
+    &quot;stage3_target_speed_m_s&quot;: [
+      0.08,
+      0.28
+    ]
+  },
+  &quot;network&quot;: {
+    &quot;weight_training&quot;: &quot;source_gain&quot;,
+    &quot;preserve_transmitter_sign&quot;: true,
+    &quot;initial_leak&quot;: 0.64,
+    &quot;initial_bias&quot;: 0.0,
+    &quot;motor_input_gain&quot;: 10000.0,
+    &quot;readout_hidden&quot;: 16,
+    &quot;critic_hidden&quot;: 8,
+    &quot;state_clip&quot;: 1.0
+  },
+  &quot;collection&quot;: {
+    &quot;train_episodes&quot;: 48,
+    &quot;validation_episodes&quot;: 12,
+    &quot;workers&quot;: 2,
+    &quot;train_stages&quot;: [
+      1,
+      2,
+      3
+    ]
+  },
+  &quot;training&quot;: {
+    &quot;epochs&quot;: 5,
+    &quot;batch_episodes&quot;: 2,
+    &quot;sequence_length&quot;: 32,
+    &quot;decoder_learning_rate&quot;: 0.001,
+    &quot;cns_learning_rate&quot;: 0.0001,
+    &quot;checkpoint_every_batches&quot;: 1,
+    &quot;max_gradient_norm&quot;: 1.0
+  },
+  &quot;evaluation&quot;: {
+    &quot;episodes&quot;: 12,
+    &quot;workers&quot;: 2,
+    &quot;stages&quot;: [
+      2,
+      3
+    ],
+    &quot;benchmark_workers&quot;: [
+      1,
+      2,
+      4
+    ]
+  },
+  &quot;limits&quot;: {
+    &quot;available_ram_fraction&quot;: 0.7,
+    &quot;minimum_free_ram_gib&quot;: 0.5,
+    &quot;storage_gib&quot;: 5
+  },
+  &quot;visualization&quot;: {
+    &quot;console&quot;: true,
+    &quot;progress_seconds&quot;: 2,
+    &quot;save_plots&quot;: true
+  }
+}</pre></details></main><footer>TASS · MaleCNS v1.0　<a href="https://github.com/leeks9980/TASS">원본 저장소 ↗</a></footer></html>

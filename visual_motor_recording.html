@@ -1,0 +1,57 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>시각 자극과 운동 신호 | TASS</title><link rel="stylesheet" href="tass.css"><a class="skip" href="#main">본문으로</a><header><nav><a class="brand" href="index.html">TASS</a><div><a href="index.html#experiments">실험</a><a href="index.html#evaluation">평가 지표</a><a href="development.html">개발 기록</a></div></nav></header><main id="main"><a href="index.html#experiments">← 실험 목록</a><h1>시각 자극과 운동 신호</h1><p class="lead">빛의 변화가 다리 운동뉴런까지 전달될까?</p><h2>실험 설정</h2><div class="scroll"><table><thead><tr><th scope="col">항목</th><th scope="col">적용 조건</th></tr></thead><tbody><tr><td>자극</td><td>중립 · 밝음 · 어두움 · 좌이동 · 우이동 · 접근 · 자유</td></tr><tr><td>시간</td><td>조건당 3.5초, 시작 후 0.5초에 자극, 0.05초마다 신경 상태 갱신</td></tr><tr><td>회로와 몸체</td><td>최대 12홉 시각–운동 부분 회로, 몸체 고정, record-only</td></tr><tr><td>신경 갱신</td><td>기록 당시 gain 2.0, leak 0.30. 현재 기본값은 각각 2.0, 0.64</td></tr></tbody></table></div><h2>실험 방식</h2><ol><li>몸체를 고정해 움직임에 따른 영상 변화를 통제하고 일곱 조건을 차례로 기록한다.</li><li>광수용체에서 시엽, 시각 투사 뉴런, 하행뉴런, 다리 운동뉴런 순으로 자극 전후의 상태를 비교한다.</li><li>각 집단에서 상태 변화가 검출되는지 확인하고 하행·운동뉴런 집단의 최대 절대 변화량을 읽는다.</li></ol><h2>결과와 해석</h2><div class="scroll"><table><thead><tr><th scope="col">측정·관찰 항목</th><th scope="col">결과</th><th scope="col">조건·의미</th></tr></thead><tbody><tr><td>저장 프레임</td><td>490</td><td>7개 조건 전체</td></tr><tr><td>하행뉴런</td><td>약 0.000120</td><td>집단별 최대 절대 변화량</td></tr><tr><td>다리 운동뉴런</td><td>약 0.0000662</td><td>같은 척도</td></tr></tbody></table></div><p>원본 기록 요약의 판정은 ‘검토 가능’이다. 다섯 집단에서 자극 이후 변화가 관찰됐다. 이 측정으로 판단할 수 있는 범위는 모델 내부의 신호 전달까지다.</p><p><a href="report.html">이전 검증 보고서 · 판정 “재수집 필요”</a>는 별도 기록으로 보존했다.</p><h2>원본 자료</h2><div class="links"><a href="source/experiments/visual_motor_recording/experiment.json">설정과 구현</a><a href="source/experiments/visual_motor_recording/FULL_CNS.md">실험 근거</a><a href="source/README.md">기록 요약</a></div><details><summary>현재 기본 설정 전체 보기</summary><pre>{
+  &quot;schema&quot;: 1,
+  &quot;name&quot;: &quot;flynn_signed_visual_motor_corridor_tuned&quot;,
+  &quot;description&quot;: &quot;FLYNN signed-tanh dynamics with a non-saturating gain/leak setting selected by recorded-frame replay.&quot;,
+  &quot;paths&quot;: {
+    &quot;circuit&quot;: &quot;visual_motor_circuit&quot;,
+    &quot;motor_mapping&quot;: &quot;experiments/visual_motor_recording/config/fly_motor_mapping.json&quot;,
+    &quot;require_corridor&quot;: true
+  },
+  &quot;dynamics&quot;: {
+    &quot;equation&quot;: &quot;leak*h + (1-leak)*tanh(gain*recurrent + sensory + bias)&quot;,
+    &quot;gain&quot;: 2.0,
+    &quot;leak&quot;: 0.64,
+    &quot;bias&quot;: 0.0,
+    &quot;weight_mode&quot;: &quot;incoming&quot;,
+    &quot;glutamate&quot;: &quot;negative&quot;
+  },
+  &quot;motor&quot;: {
+    &quot;activity_scale&quot;: 1e-05,
+    &quot;muscle_force_uN&quot;: 5.0,
+    &quot;muscle_tau&quot;: 0.3,
+    &quot;max_joint_torque_nNm&quot;: 0.01,
+    &quot;max_torque_rate_nNm_s&quot;: 0.05,
+    &quot;motor_settle&quot;: 0.5,
+    &quot;motor_ramp&quot;: 0.5,
+    &quot;actuation_mode&quot;: &quot;record-only&quot;
+  },
+  &quot;simulation&quot;: {
+    &quot;fixed_body&quot;: true,
+    &quot;neural_interval&quot;: 0.05,
+    &quot;record_gb&quot;: 60.0
+  },
+  &quot;protocol&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;manual_case&quot;: &quot;free&quot;,
+    &quot;cases&quot;: [
+      &quot;neutral&quot;,
+      &quot;bright&quot;,
+      &quot;dim&quot;,
+      &quot;move_left&quot;,
+      &quot;move_right&quot;,
+      &quot;approach&quot;,
+      &quot;free&quot;
+    ],
+    &quot;case_seconds&quot;: 3.5,
+    &quot;stimulus_onset&quot;: 0.5
+  },
+  &quot;notes&quot;: [
+    &quot;Edit this file directly, save it, then run run_auto_recording.cmd.&quot;,
+    &quot;Run check_experiment.cmd only when you want to validate the JSON before starting.&quot;,
+    &quot;gain=2.0 and leak=0.3 produced no saturation through 200 post-stimulus ticks in recorded-frame replay.&quot;,
+    &quot;case_seconds=3.5 gives 60 post-stimulus neural ticks after the 0.5 second onset.&quot;,
+    &quot;Allowed equation names: h, recurrent, sensory, gain, leak, bias.&quot;,
+    &quot;Allowed equation functions: tanh, maximum, minimum, clip, abs.&quot;,
+    &quot;The trained FLYNN model learns weights, cell-type leak and bias; this experiment does not.&quot;
+  ]
+}</pre></details></main><footer>TASS · MaleCNS v1.0　<a href="https://github.com/leeks9980/TASS">원본 저장소 ↗</a></footer></html>
