@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TASS 구체 및 도형 추적 재생 영상과 MaleCNS 부분 회로 검증 결과">
+  <title>구체·도형 추적 실험 결과 | TASS</title>
+  <link rel="stylesheet" href="tass.css">
+  <style>
+    .recording { margin: 2.25rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+    .recording h3 { margin-top: 0; font-size: 1.22rem; }
+    .recording video { display: block; width: 100%; height: auto; aspect-ratio: 1224 / 666; background: #0b121d; border: 1px solid var(--rule); }
+    .recording .caption { margin: .35rem 0 0; }
+  </style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로</a>
+<header><nav aria-label="주 메뉴"><a class="brand" href="index.html">TASS</a><div><a href="index.html#experiments">실험</a><a href="cns-replay.html" aria-current="page">최근 결과</a><a href="index.html#evaluation">평가 지표</a><a href="development.html">개발 기록</a></div></nav></header>
+<main id="main">
+  <p class="caption"><time datetime="2026-12-14">2026년 12월 14일</time> 녹화</p>
+  <h1>구체·도형 추적과 3D 신경 지도</h1>
+  <p class="intro">저장한 구체·도형 추적 정책을 MuJoCo에서 재생했다. 양쪽 눈에 들어온 목표와 모델의 신경 경로를 보면서, 앞다리 운동뉴런의 평균 상태가 전진·회전 명령과 실제 움직임으로 어떻게 이어지는지 확인할 수 있다.</p>
+  <div class="scroll">
+    <table>
+      <caption class="caption">녹화에서 확인한 주행 결과</caption>
+      <thead><tr><th scope="col">설정한 목표</th><th scope="col">체크포인트</th><th scope="col">시드</th><th scope="col">종료 결과</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="#sphere">구체</a></th><td>328,704스텝 · 단계 2</td><td>20009</td><td>227스텝 · 목표 도달</td></tr>
+        <tr><th scope="row"><a href="#square">네모</a></th><td>364,544스텝 · 단계 1-2</td><td>20007</td><td>111스텝 · 다른 표적(세모) 도달</td></tr>
+        <tr><th scope="row"><a href="#triangle">세모</a></th><td>364,544스텝 · 단계 1-2</td><td>20007</td><td>111스텝 · 목표 도달</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>네모와 세모 실행은 같은 체크포인트와 배치를 사용했다. 두 실행 모두 카트가 세모 쪽으로 주행했지만, 선택한 목표에 따라 종료 판정이 달라졌다. 두 사례만으로 목표를 바꿨을 때 주행이 어떻게 달라지는지나 전체 성공률을 판단할 수 없다.</p>
+  <h2 id="recordings">실험 영상</h2>
+  <section class="recording" id="sphere">
+    <h3 id="sphere-label">구체 추적 · 목표 도달</h3>
+    <video controls playsinline preload="metadata" width="1224" height="666" aria-labelledby="sphere-label"><source src="assets/experiments/2026-12-14/sphere-pursuit.mp4" type="video/mp4"></video>
+    <p class="caption">24.6초 · <a href="assets/experiments/2026-12-14/sphere-pursuit.mp4">원본 MP4</a></p>
+    <p>카트가 구체를 향해 조향한다. 약 15초에 두 눈에서 구체가 크게 보이고 좌우 앞다리 경로가 표시된다. 약 20초에 목표 도달 판정이 나온다.</p>
+  </section>
+  <section class="recording" id="square">
+    <h3 id="square-label">네모 선택 · 다른 표적 도달</h3>
+    <video controls playsinline preload="metadata" width="1224" height="666" aria-labelledby="square-label"><source src="assets/experiments/2026-12-14/square-goal-wrong-target.mp4" type="video/mp4"></video>
+    <p class="caption">10.9초 · <a href="assets/experiments/2026-12-14/square-goal-wrong-target.mp4">원본 MP4</a></p>
+    <p>처음에는 네모가 금색으로 보이지만, 약 4.4초부터 양쪽 눈의 목표 광수용체 수가 0으로 표시된다. 카트는 보라색으로 보이는 세모 쪽으로 계속 진행하고 약 10초에 다른 표적 도달 판정이 나온다.</p>
+  </section>
+  <section class="recording" id="triangle">
+    <h3 id="triangle-label">세모 선택 · 목표 도달</h3>
+    <video controls playsinline preload="metadata" width="1224" height="666" aria-labelledby="triangle-label"><source src="assets/experiments/2026-12-14/triangle-goal-reached.mp4" type="video/mp4"></video>
+    <p class="caption">21.2초 · <a href="assets/experiments/2026-12-14/triangle-goal-reached.mp4">원본 MP4</a></p>
+    <p>같은 배치에서 목표를 세모로 바꾼다. 양안 미리보기에서 세모가 금색으로 바뀌고, 약 12.5초에 목표 도달 판정이 확인된다.</p>
+  </section>
+  <h2>지도에서 읽을 수 있는 값</h2>
+  <ul>
+    <li>금색은 목표 도형을 직접 본 광수용체다. 도형 실험의 눈 미리보기에서는 목표 이외의 도형을 서로 다른 색으로 표시한다.</li>
+    <li>청록과 분홍 화살표는 각각 양과 음의 모델 연결 기여다. 선은 두 뉴런의 대표 좌표를 잇고, 밝기는 이전 뉴런 상태와 유효 연결 가중치를 곱한 값의 크기를 나타낸다.</li>
+    <li>순방향 경로는 최근 최대 6스텝을 보여주며, 운동 출력이나 앞다리 도달 판정 없이도 표시할 수 있다. 화면 아래에서 좌우 운동뉴런 평균, 모델의 이동 명령, 카트에서 측정한 움직임을 따로 읽을 수 있다.</li>
+  </ul>
+  <h2>부분 회로와 지도 검증</h2>
+  <p>원본 MaleCNS v1.0에서 광수용체부터 다리 운동뉴런까지 최대 12홉으로 이어지는 조건을 다시 계산했다. 추출된 그래프 ID 887,472개와 연결 30,362,834개가 모두 일치했고, 연결별 시냅스 수 차이도 없었다. 추출된 ID 전부에서 원본 시냅스 좌표를 확인했다.</p>
+  <p>이전 지도 배경에서는 파일의 일부 배치만 표본으로 써 뇌와 복부신경삭 사이의 연결부가 비고 가로줄이 생겼다. 현재 지도는 원본 좌표표 전체를 읽어 점이 있는 3D 격자마다 대표점을 남긴다.</p>
+  <div class="links">
+    <a href="https://github.com/leeks9980/TASS/tree/main/experiments/cns_school">학교용 실험과 재생 안내</a>
+    <a href="https://male-cns.janelia.org/download/">MaleCNS 공개 데이터</a>
+    <a href="index.html#evaluation">평가 지표</a>
+  </div>
+</main>
+<footer>TASS · MaleCNS v1.0　<a href="https://github.com/leeks9980/TASS">원본 저장소 ↗</a></footer>
+</body>
+</html>
